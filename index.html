@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Map of Possibilities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2EAD9;
+    --paper-deep: #EADFC9;
+    --paper-darker: #DFD0B4;
+    --ink: #2A1F1A;
+    --ink-soft: #4F3F35;
+    --ink-faded: #7A6A5E;
+    --terracotta: #B85534;
+    --terracotta-deep: #8E3F23;
+    --terracotta-soft: rgba(184, 85, 52, 0.12);
+    --sage: #7B8C6B;
+    --sage-deep: #5F6F52;
+    --sage-soft: rgba(123, 140, 107, 0.15);
+    --clay: #D9B79A;
+    --gold: #B89878;
+    --gold-deep: #8B6F4F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.65;
+    font-size: 17px;
+    background-image: 
+      radial-gradient(circle at 15% 10%, rgba(184, 85, 52, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 85% 85%, rgba(123, 140, 107, 0.06) 0%, transparent 50%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.12 0 0 0 0 0.10 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    z-index: 1;
+  }
+
+  body.modal-open { overflow: hidden; }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 70px 40px 100px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ── HERO ── */
+  .hero { margin-bottom: 70px; }
+
+  .small-mark {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--terracotta);
+    margin-bottom: 18px;
+    display: inline-block;
+  }
+  .small-mark::before { content: '— '; }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(44px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 28px;
+    font-variation-settings: "opsz" 144, "SOFT" 100;
+  }
+  h1 em { font-style: italic; font-weight: 300; color: var(--terracotta); }
+
+  .hero-note {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 620px;
+    font-weight: 300;
+    font-style: italic;
+    border-left: 2px solid var(--terracotta);
+    padding-left: 24px;
+  }
+  .hero-note p + p { margin-top: 14px; }
+
+  /* ── PATH BANNER (shown when path chosen) ── */
+  .path-banner {
+    margin-top: 28px;
+    padding: 14px 22px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 100px;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    max-width: max-content;
+    font-size: 14px;
+  }
+  .path-banner.shown { display: inline-flex; }
+  .path-banner .banner-mark {
+    font-family: 'Caveat', cursive;
+    color: var(--clay);
+    font-size: 18px;
+  }
+  .path-banner .banner-name {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .path-banner .clear-path {
+    background: transparent;
+    border: 1px solid rgba(242, 234, 217, 0.3);
+    color: var(--paper);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.2s;
+  }
+  .path-banner .clear-path:hover {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+  }
+
+  /* ── HUB GRID ── */
+  .hub-section { margin-bottom: 80px; }
+
+  .hub-section-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hub-section-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--terracotta);
+  }
+
+  .hub-grid { display: grid; gap: 22px; }
+  .hub-grid.two { grid-template-columns: repeat(2, 1fr); }
+  .hub-grid.three { grid-template-columns: repeat(3, 1fr); }
+
+  .hub-card {
+    background: var(--paper-deep);
+    border: none;
+    border-radius: 6px;
+    padding: 32px 30px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+  }
+
+  .hub-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--terracotta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+
+  .hub-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(42, 31, 26, 0.08);
+    background: #ECE0CA;
+  }
+  .hub-card:hover::before { transform: scaleX(1); }
+
+  .hub-card.large {
+    min-height: 260px;
+    background: linear-gradient(135deg, #E9DBC2, #EADFC9);
+  }
+  .hub-card.large::before { height: 4px; }
+
+  .hub-card .card-mark {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--terracotta);
+    margin-bottom: 12px;
+  }
+  .hub-card.sage::before { background: var(--sage); }
+  .hub-card.sage .card-mark { color: var(--sage-deep); }
+  .hub-card.gold::before { background: var(--gold); }
+  .hub-card.gold .card-mark { color: var(--gold-deep); }
+
+  .hub-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .hub-card.large h3 { font-size: 32px; }
+  .hub-card h3 em { font-style: italic; color: var(--terracotta); font-weight: 400; }
+
+  .hub-card p {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    flex-grow: 1;
+  }
+
+  .hub-card .card-arrow {
+    margin-top: 18px;
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    transition: transform 0.25s ease;
+  }
+  .hub-card:hover .card-arrow { transform: translateX(4px); }
+
+  .hub-card .card-tailored {
+    margin-top: 10px;
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: var(--sage-deep);
+    display: none;
+  }
+  .hub-card.tailored .card-tailored { display: block; }
+
+  /* ── MODAL ── */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 100;
+  }
+  .modal.active {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-backdrop {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(42, 31, 26, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-content {
+    position: relative;
+    background: var(--paper);
+    margin: auto;
+    width: calc(100% - 40px);
+    max-width: 780px;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding: 60px 56px 56px;
+    border-radius: 8px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    z-index: 101;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-content::-webkit-scrollbar { width: 8px; }
+  .modal-content::-webkit-scrollbar-track { background: var(--paper); }
+  .modal-content::-webkit-scrollbar-thumb { background: var(--clay); border-radius: 4px; }
+
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(122, 106, 94, 0.3);
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--ink-soft);
+    line-height: 1;
+    font-family: serif;
+    transition: all 0.2s ease;
+    z-index: 5;
+  }
+  .modal-close:hover {
+    background: var(--terracotta);
+    color: var(--paper);
+    border-color: var(--terracotta);
+    transform: rotate(90deg);
+  }
+
+  .modal-mark {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--terracotta);
+    margin-bottom: 14px;
+    display: inline-block;
+  }
+
+  .modal-content h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 38px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+  .modal-content h2 em { font-style: italic; color: var(--terracotta-deep); }
+
+  .modal-intro {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-soft);
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(122, 106, 94, 0.2);
+    line-height: 1.55;
+  }
+
+  .modal-content p { margin-bottom: 16px; color: var(--ink-soft); }
+  .modal-content strong { color: var(--ink); font-weight: 600; }
+
+  /* ── EXERCISES ── */
+  .exercise { border-bottom: 1px solid rgba(122, 106, 94, 0.18); }
+  .exercise:last-of-type { border-bottom: none; }
+
+  .exercise-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 22px 0;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    transition: opacity 0.2s ease;
+  }
+  .exercise-toggle:hover { opacity: 0.75; }
+
+  .exercise-num {
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--terracotta);
+    text-transform: uppercase;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .exercise-title {
+    flex-grow: 1;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  .exercise-plus {
+    width: 24px; height: 24px;
+    flex-shrink: 0;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+  .exercise-plus::before, .exercise-plus::after {
+    content: '';
+    position: absolute;
+    background: var(--terracotta);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .exercise-plus::before { width: 14px; height: 1px; }
+  .exercise-plus::after { width: 1px; height: 14px; transition: transform 0.3s ease; }
+  .exercise.open .exercise-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+
+  .exercise-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .exercise.open .exercise-body { max-height: 2400px; }
+
+  .exercise-body-inner { padding: 0 0 28px 32px; }
+
+  .exercise-prompt {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 18px;
+    line-height: 1.55;
+    padding-left: 16px;
+    border-left: 2px solid var(--terracotta);
+  }
+
+  .exercise-input {
+    width: 100%;
+    background: var(--paper-deep);
+    border: 1px solid rgba(122, 106, 94, 0.2);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    resize: vertical;
+    transition: border-color 0.2s ease;
+  }
+  .exercise-input:focus {
+    outline: none;
+    border-color: var(--terracotta);
+    background: #F0E5CC;
+  }
+  textarea.exercise-input { min-height: 70px; }
+
+  .exercise-sublabel {
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    color: var(--terracotta);
+    margin-bottom: 8px;
+    margin-top: 16px;
+    display: block;
+  }
+
+  /* ── ENERGY AUDIT ── */
+  .energy-list { list-style: none; padding: 0; margin-top: 8px; }
+  .energy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed rgba(122, 106, 94, 0.15);
+  }
+  .energy-row:last-child { border-bottom: none; }
+  .energy-name { flex-grow: 1; font-size: 15px; color: var(--ink-soft); }
+  .energy-buttons { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .energy-btn {
+    background: transparent;
+    border: 1px solid rgba(122, 106, 94, 0.3);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--ink-faded);
+    transition: all 0.15s ease;
+  }
+  .energy-btn:hover { border-color: var(--ink-soft); color: var(--ink-soft); }
+
+  .energy-btn.selected[data-val="energize"] {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: var(--paper);
+  }
+  .energy-btn.selected[data-val="drain"] {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: var(--paper);
+  }
+  .energy-btn.selected[data-val="neutral"] {
+    background: var(--ink-faded);
+    border-color: var(--ink-faded);
+    color: var(--paper);
+  }
+
+  .energy-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .btn-pill {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+  }
+  .btn-pill:hover { background: var(--terracotta); }
+  .btn-pill:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-pill.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid rgba(122, 106, 94, 0.3);
+  }
+  .btn-pill.ghost:hover { background: rgba(122, 106, 94, 0.08); color: var(--ink); border-color: var(--ink); }
+
+  .audit-result {
+    margin-top: 22px;
+    padding: 22px 24px;
+    background: var(--sage-soft);
+    border-radius: 4px;
+    border-left: 3px solid var(--sage);
+    display: none;
+  }
+  .audit-result.shown { display: block; }
+  .audit-result h5 {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--sage-deep);
+    margin-bottom: 10px;
+  }
+  .audit-result p { margin-bottom: 10px; font-size: 15px; }
+  .audit-result .energized-list, .audit-result .drained-list {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  /* ── ANALYST AGENT ── */
+  .analyst-section {
+    margin-top: 50px;
+    padding: 40px 44px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .analyst-section::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(184, 85, 52, 0.35), transparent 70%);
+    pointer-events: none;
+  }
+  .analyst-section .analyst-mark {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--clay);
+    margin-bottom: 12px;
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+  .analyst-section h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--paper);
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .analyst-section h3 em { font-style: italic; color: var(--clay); }
+  .analyst-section .analyst-desc {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(242, 234, 217, 0.78);
+    margin-bottom: 22px;
+    max-width: 540px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .analyst-btn {
+    background: var(--terracotta);
+    color: var(--paper);
+    border: none;
+    padding: 12px 26px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+  }
+  .analyst-btn:hover { background: #C7613E; transform: translateY(-1px); }
+  .analyst-btn:disabled {
+    background: rgba(184, 85, 52, 0.5);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .analyst-btn .pulse {
+    display: inline-block;
+    margin-left: 6px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ── PROMPT OUTPUT (shared by analyst + recommend) ── */
+  .prompt-output {
+    margin-top: 24px;
+    background: rgba(242, 234, 217, 0.06);
+    border-left: 2px solid var(--clay);
+    border-radius: 4px;
+    display: none;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .prompt-output.shown { display: block; animation: fadeIn 0.4s ease; }
+
+  .prompt-output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: rgba(242, 234, 217, 0.04);
+    border-bottom: 1px solid rgba(242, 234, 217, 0.1);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .prompt-output-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--clay);
+    font-weight: 500;
+  }
+  .prompt-copy-btn {
+    background: var(--clay);
+    color: var(--ink);
+    border: none;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .prompt-copy-btn:hover { background: var(--paper); color: var(--ink); }
+  .prompt-copy-btn.copied {
+    background: var(--sage);
+    color: var(--paper);
+  }
+
+  .prompt-text {
+    margin: 0;
+    padding: 20px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgba(242, 234, 217, 0.85);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 320px;
+    overflow-y: auto;
+    user-select: all;
+  }
+  .prompt-text::-webkit-scrollbar { width: 6px; }
+  .prompt-text::-webkit-scrollbar-track { background: transparent; }
+  .prompt-text::-webkit-scrollbar-thumb { background: rgba(242, 234, 217, 0.2); border-radius: 3px; }
+
+  .prompt-hint {
+    margin: 0;
+    padding: 14px 22px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(242, 234, 217, 0.6);
+    border-top: 1px solid rgba(242, 234, 217, 0.08);
+  }
+  .prompt-hint a {
+    color: var(--clay);
+    text-decoration: underline;
+    text-decoration-color: rgba(217, 183, 154, 0.4);
+    text-underline-offset: 2px;
+  }
+  .prompt-hint a:hover { text-decoration-color: var(--clay); }
+
+  .prompt-error {
+    padding: 18px 22px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14.5px;
+    color: rgba(242, 234, 217, 0.75);
+  }
+
+  /* ── PATH GRID ── */
+  .path-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(122, 106, 94, 0.15);
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid rgba(122, 106, 94, 0.3);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    color: var(--ink-faded);
+    transition: all 0.2s ease;
+  }
+  .filter-btn:hover { color: var(--ink-soft); border-color: var(--ink-soft); }
+  .filter-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .paths-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .path-card {
+    background: var(--paper-deep);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: background 0.2s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+  .path-card.hidden { display: none; }
+  .path-card.chosen {
+    background: linear-gradient(135deg, #E9DBC2, var(--paper-deep));
+    box-shadow: 0 0 0 2px var(--terracotta), 0 8px 22px rgba(184, 85, 52, 0.15);
+  }
+  .path-card.chosen::after {
+    content: '✓ chosen';
+    position: absolute;
+    top: 12px; right: 14px;
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: var(--terracotta);
+    background: var(--paper);
+    padding: 2px 12px;
+    border-radius: 100px;
+  }
+
+  .path-header {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 22px 26px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: background 0.2s ease;
+  }
+  .path-header:hover { background: rgba(122, 106, 94, 0.06); }
+
+  .path-icon {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--terracotta-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    color: var(--terracotta);
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  .path-card[data-capital="low"] .path-icon { background: var(--sage-soft); color: var(--sage-deep); }
+  .path-card[data-capital="medium"] .path-icon { background: rgba(184, 152, 120, 0.2); color: var(--gold-deep); }
+
+  .path-title-block { flex-grow: 1; min-width: 0; }
+  .path-title {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .path-subtitle { font-size: 13px; color: var(--ink-faded); }
+
+  .path-tags { display: flex; gap: 6px; flex-shrink: 0; }
+  .path-tag {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: rgba(122, 106, 94, 0.15);
+    color: var(--ink-faded);
+    font-weight: 500;
+  }
+  .path-tag.cap-low { background: var(--sage-soft); color: var(--sage-deep); }
+  .path-tag.cap-medium { background: rgba(184, 152, 120, 0.25); color: var(--gold-deep); }
+  .path-tag.cap-high { background: var(--terracotta-soft); color: var(--terracotta-deep); }
+
+  .path-body { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; }
+  .path-card.open .path-body { max-height: 3000px; }
+  .path-body-inner { padding: 8px 26px 26px; }
+
+  .path-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 24px;
+    margin: 16px 0 22px;
+    padding: 16px 0;
+    border-top: 1px dashed rgba(122, 106, 94, 0.2);
+    border-bottom: 1px dashed rgba(122, 106, 94, 0.2);
+  }
+  .path-meta-row { display: flex; flex-direction: column; gap: 2px; }
+  .path-meta-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faded);
+    font-weight: 500;
+  }
+  .path-meta-value {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .path-detail h5 {
+    font-family: 'Caveat', cursive;
+    font-size: 19px;
+    color: var(--terracotta);
+    margin: 14px 0 6px;
+  }
+  .path-detail p { font-size: 14.5px; line-height: 1.55; margin-bottom: 8px; }
+  .path-detail ul { list-style: none; padding-left: 0; }
+  .path-detail ul li {
+    padding: 4px 0 4px 18px;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .path-detail ul li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 12px;
+    width: 8px; height: 1px;
+    background: var(--ink-faded);
+  }
+
+  .choose-path-btn {
+    margin-top: 20px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 26px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+  }
+  .choose-path-btn:hover { background: var(--terracotta); }
+  .choose-path-btn.is-chosen {
+    background: var(--terracotta);
+    color: var(--paper);
+  }
+  .choose-path-btn.is-chosen::before { content: '✓ '; }
+
+  /* ── BRIDGE STATE ── */
+  .bridge-status {
+    background: var(--paper-deep);
+    padding: 18px 22px;
+    border-radius: 6px;
+    margin-bottom: 28px;
+    border-left: 3px solid var(--ink-faded);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .bridge-status.tailored {
+    background: var(--terracotta-soft);
+    border-left-color: var(--terracotta);
+  }
+  .bridge-status-text {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .bridge-status .path-name {
+    font-family: 'Fraunces', serif;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--terracotta-deep);
+    font-size: 16px;
+  }
+  .bridge-status .open-paths {
+    background: transparent;
+    border: 1px solid rgba(122, 106, 94, 0.3);
+    color: var(--ink-soft);
+    padding: 6px 14px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .bridge-status .open-paths:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .bridge-job {
+    margin-bottom: 22px;
+    padding: 20px 22px;
+    background: var(--paper-deep);
+    border-radius: 6px;
+    border-left: 2px solid var(--terracotta);
+  }
+  .bridge-job:nth-child(2) { border-left-color: var(--sage); }
+  .bridge-job:nth-child(3) { border-left-color: var(--gold); }
+  .bridge-job:nth-child(4) { border-left-color: var(--terracotta-deep); }
+
+  .bridge-job .job-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--terracotta-soft);
+    color: var(--terracotta-deep);
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .bridge-job h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .bridge-job .job-why {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+  .bridge-job ul { list-style: none; padding: 0; margin-top: 8px; }
+  .bridge-job ul li {
+    padding: 4px 0 4px 18px;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .bridge-job ul li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 12px;
+    width: 8px; height: 1px;
+    background: var(--ink-faded);
+  }
+
+  /* ── INNER WORK / WISDOM / WEEK content ── */
+  .content-block { margin-top: 24px; }
+  .content-block h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 22px 0 10px;
+  }
+  .content-block ul { list-style: none; padding-left: 0; }
+  .content-block ul li {
+    padding: 6px 0 6px 22px;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .content-block ul li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 14px;
+    width: 10px; height: 1px;
+    background: var(--terracotta);
+  }
+
+  .pillar-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 24px 0;
+  }
+  .pillar {
+    background: var(--paper-deep);
+    padding: 22px 20px;
+    border-radius: 4px;
+    border-top: 2px solid var(--sage);
+  }
+  .pillar:nth-child(2) { border-color: var(--terracotta); }
+  .pillar:nth-child(3) { border-color: var(--gold); }
+  .pillar h5 {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--sage-deep);
+    margin-bottom: 6px;
+  }
+  .pillar:nth-child(2) h5 { color: var(--terracotta); }
+  .pillar:nth-child(3) h5 { color: var(--gold-deep); }
+  .pillar p { font-size: 14px; line-height: 1.55; margin: 0; }
+
+  /* ── WISDOM ── */
+  .wisdom-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(122, 106, 94, 0.15);
+  }
+  .wisdom-tab {
+    background: transparent;
+    border: 1px solid rgba(122, 106, 94, 0.3);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--ink-faded);
+    transition: all 0.2s ease;
+  }
+  .wisdom-tab:hover { color: var(--ink-soft); border-color: var(--ink-soft); }
+  .wisdom-tab.active {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: var(--paper);
+  }
+
+  .wisdom-shelf { display: none; animation: fadeIn 0.3s ease; }
+  .wisdom-shelf.active { display: block; }
+
+  .quote-card {
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    background: var(--paper-deep);
+    border-radius: 4px;
+    border-left: 3px solid var(--terracotta);
+  }
+  .quote-card-text {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .quote-card-author {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    font-weight: 500;
+  }
+
+  /* ── THIS WEEK ── */
+  .week-list { list-style: none; padding: 0; counter-reset: week; }
+  .week-list li {
+    counter-increment: week;
+    padding: 18px 0 18px 56px;
+    position: relative;
+    border-bottom: 1px solid rgba(122, 106, 94, 0.15);
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .week-list li:last-child { border-bottom: none; }
+  .week-list li::before {
+    content: counter(week, decimal-leading-zero);
+    position: absolute;
+    left: 0; top: 18px;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    color: var(--terracotta);
+    letter-spacing: 0.08em;
+    width: 36px;
+    height: 36px;
+    background: var(--terracotta-soft);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── INTERACTIVE TASKS ── */
+  .task-add {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .task-add-input {
+    flex: 1;
+    background: var(--paper-deep);
+    border: 1px solid rgba(122, 106, 94, 0.2);
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color 0.2s ease;
+  }
+  .task-add-input:focus {
+    outline: none;
+    border-color: var(--terracotta);
+    background: #F0E5CC;
+  }
+  .task-add-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 0 22px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    font-weight: 500;
+  }
+  .task-add-btn:hover { background: var(--terracotta); }
+
+  .task-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 36px;
+  }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(122, 106, 94, 0.15);
+    transition: opacity 0.3s ease;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--ink-faded); }
+  .task-item.recommended {
+    background: linear-gradient(to right, rgba(184, 85, 52, 0.07), transparent 80%);
+    margin: 0 -14px;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .task-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(122, 106, 94, 0.4);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.2s ease;
+    position: relative;
+    padding: 0;
+  }
+  .task-check:hover { border-color: var(--terracotta); }
+  .task-item.done .task-check {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+  }
+  .task-item.done .task-check::after {
+    content: '✓';
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 700;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+  }
+
+  .task-text {
+    flex-grow: 1;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    word-break: break-word;
+    padding-top: 1px;
+  }
+
+  .task-rec-badge {
+    display: inline-block;
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    color: var(--terracotta);
+    margin-right: 8px;
+    font-weight: 600;
+  }
+
+  .task-delete {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--ink-faded);
+    opacity: 0;
+    transition: all 0.2s ease;
+    line-height: 1;
+    padding: 0;
+  }
+  .task-item:hover .task-delete { opacity: 0.5; }
+  .task-delete:hover { opacity: 1 !important; color: var(--terracotta); }
+
+  .task-empty {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--ink-faded);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    border: 1px dashed rgba(122, 106, 94, 0.25);
+    border-radius: 4px;
+  }
+
+  /* ── RECOMMEND SECTION (matches analyst styling) ── */
+  .recommend-section {
+    margin-top: 30px;
+    padding: 36px 40px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .recommend-section::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(184, 85, 52, 0.35), transparent 70%);
+    pointer-events: none;
+  }
+  .recommend-mark {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--clay);
+    margin-bottom: 12px;
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+  .recommend-section h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.2;
+    color: var(--paper);
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .recommend-section h3 em { font-style: italic; color: var(--clay); }
+  .recommend-desc {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(242, 234, 217, 0.78);
+    margin-bottom: 22px;
+    max-width: 540px;
+    position: relative;
+    z-index: 2;
+  }
+  .recommend-btn {
+    background: var(--terracotta);
+    color: var(--paper);
+    border: none;
+    padding: 12px 26px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+  }
+  .recommend-btn:hover { background: #C7613E; transform: translateY(-1px); }
+  .recommend-btn:disabled {
+    background: rgba(184, 85, 52, 0.5);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .recommend-btn .pulse {
+    display: inline-block;
+    margin-left: 6px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  /* ── CLOSING ── */
+  .closing {
+    margin-top: 90px;
+    text-align: center;
+    padding: 48px 0 0;
+    border-top: 1px solid rgba(122, 106, 94, 0.25);
+  }
+  .closing-quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 540px;
+    margin: 0 auto 18px;
+  }
+  .closing-sign {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--terracotta);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 760px) {
+    .container { padding: 50px 22px 70px; }
+    h1 { font-size: 40px; }
+    .hub-grid.two, .hub-grid.three { grid-template-columns: 1fr; }
+    .hub-card { min-height: auto; padding: 26px 24px; }
+    .hub-card.large { min-height: auto; }
+    .modal-content { padding: 50px 28px 40px; width: calc(100% - 24px); }
+    .modal-content h2 { font-size: 28px; }
+    .pillar-row { grid-template-columns: 1fr; }
+    .path-meta { grid-template-columns: 1fr; }
+    .path-header { padding: 18px 18px; }
+    .path-body-inner { padding: 0 18px 22px; }
+    .energy-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .energy-buttons { align-self: stretch; }
+    .energy-btn { flex: 1; }
+    .exercise-body-inner { padding-left: 0; }
+    .analyst-section { padding: 30px 24px; }
+    .bridge-status { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="small-mark">a map, not a path</span>
+    <h1>Your map of <em>possibilities</em>.</h1>
+    <div class="hero-note">
+      <p>You said you don't want to be locked into one goal. Good — that's the right instinct. The pottery café is one beautiful possibility among many, and the smartest move right now is to widen the view before narrowing it.</p>
+      <p>Click anything below. Start with <em>Find your direction</em> if you're not sure where to begin. Take what's useful, leave what isn't.</p>
+    </div>
+    <div class="path-banner" id="pathBanner">
+      <span class="banner-mark">currently considering:</span>
+      <span class="banner-name" id="bannerName">—</span>
+      <button class="clear-path" onclick="clearPath()" title="Clear chosen path">×</button>
+    </div>
+  </header>
+
+  <!-- SECTION 1: BEGIN -->
+  <section class="hub-section">
+    <div class="hub-section-label">begin here</div>
+    <div class="hub-grid">
+      <button class="hub-card large" onclick="openModal('discovery')">
+        <span class="card-mark">a place to listen</span>
+        <h3>Find your <em>direction</em>.</h3>
+        <p>Five quiet exercises plus an analyst that reads across your answers to surface patterns you might not see yourself. Best done slowly. There are no wrong answers.</p>
+        <span class="card-arrow">begin →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: EXPLORE -->
+  <section class="hub-section">
+    <div class="hub-section-label">explore the options</div>
+    <div class="hub-grid two">
+      <button class="hub-card" onclick="openModal('paths')">
+        <span class="card-mark">eight starting points</span>
+        <h3>Business paths.</h3>
+        <p>Pottery café is one of eight directions. Compare lifestyle, capital, risk, and time-to-revenue. <strong>Choose one</strong> and the bridge below retunes itself to that path.</p>
+        <span class="card-arrow">explore →</span>
+      </button>
+      <button class="hub-card sage" onclick="openModal('bridge')" id="bridgeCard">
+        <span class="card-mark">how to leave</span>
+        <h3>The bridge.</h3>
+        <p>How to exit corporate without a free-fall. Generic until you choose a path — then it tailors itself to fit.</p>
+        <span class="card-tailored" id="bridgeTailoredNote">↳ tailored for your chosen path</span>
+        <span class="card-arrow">read →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SUSTAIN -->
+  <section class="hub-section">
+    <div class="hub-section-label">sustain yourself</div>
+    <div class="hub-grid three">
+      <button class="hub-card sage" onclick="openModal('inner')">
+        <span class="card-mark">the foundation</span>
+        <h3>Inner work.</h3>
+        <p>Body, mind, people. What to actually do when you're at your lowest.</p>
+        <span class="card-arrow">open →</span>
+      </button>
+      <button class="hub-card gold" onclick="openModal('wisdom')">
+        <span class="card-mark">when you need it</span>
+        <h3>Wisdom.</h3>
+        <p>Quotes for the journey, organised by what you're feeling.</p>
+        <span class="card-arrow">browse →</span>
+      </button>
+      <button class="hub-card" onclick="openModal('week')">
+        <span class="card-mark">small enough to do</span>
+        <h3>This week.</h3>
+        <p>Five tiny actions. The rest can wait. The plan starts with one thing.</p>
+        <span class="card-arrow">begin →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <div class="closing">
+    <p class="closing-quote">"Do not go where the path may lead. Go instead<br>where there is no path, and leave a trail."</p>
+    <p class="closing-sign">— take your time. you have it.</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: DISCOVERY                                  -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal" id="modal-discovery">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-mark">a place to listen</span>
+    <h2>Find your <em>direction</em>.</h2>
+    <p class="modal-intro">Before deciding what to build, build a clearer picture of who's doing the building. Five exercises plus an analyst that reads across your answers. Take your time. The point isn't to finish — it's to notice what comes up.</p>
+
+    <!-- EXERCISE 1: THREE LIVES -->
+    <div class="exercise">
+      <button class="exercise-toggle" onclick="toggleExercise(this)">
+        <span class="exercise-num">01</span>
+        <span class="exercise-title">Three Lives</span>
+        <span class="exercise-plus"></span>
+      </button>
+      <div class="exercise-body">
+        <div class="exercise-body-inner">
+          <p class="exercise-prompt">Imagine you could live three completely different lives, one after the other. Each lasts thirty years. Each is fully real, fully you. Write the headline for each.</p>
+          <span class="exercise-sublabel">life one — the obvious one</span>
+          <input class="exercise-input" type="text" id="q-three-life1" placeholder="e.g., I run a small pottery café in Phnom Penh" />
+          <span class="exercise-sublabel">life two — the one you'd be embarrassed to admit</span>
+          <input class="exercise-input" type="text" id="q-three-life2" placeholder="e.g., I write novels and live by the sea" />
+          <span class="exercise-sublabel">life three — the wildcard</span>
+          <input class="exercise-input" type="text" id="q-three-life3" placeholder="e.g., I lead pottery retreats in the mountains" />
+          <span class="exercise-sublabel">what's common across all three?</span>
+          <textarea class="exercise-input" id="q-three-shape" placeholder="Notice the thread. The thread is the clue."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 2: ENERGY AUDIT -->
+    <div class="exercise">
+      <button class="exercise-toggle" onclick="toggleExercise(this)">
+        <span class="exercise-num">02</span>
+        <span class="exercise-title">Energy Audit</span>
+        <span class="exercise-plus"></span>
+      </button>
+      <div class="exercise-body">
+        <div class="exercise-body-inner">
+          <p class="exercise-prompt">For each activity, mark whether it gives you energy, drains it, or sits neutral. Click again on the same answer to deselect — change your mind freely.</p>
+          <ul class="energy-list" id="energyList"></ul>
+          <div class="energy-actions">
+            <button class="btn-pill" onclick="showAuditResult()">See the pattern</button>
+            <button class="btn-pill ghost" onclick="clearEnergyAudit()">Clear all</button>
+          </div>
+          <div class="audit-result" id="auditResult">
+            <h5>Your energy lives here:</h5>
+            <p>The activities below energize you. Lean into them — your future work should be built around these, not around what you're "good at" or what pays well.</p>
+            <p class="energized-list" id="energizedList"></p>
+            <p style="margin-top:14px;"><strong>What drains you:</strong></p>
+            <p class="drained-list" id="drainedList"></p>
+            <p style="margin-top:14px; font-size:14px; color:var(--ink-faded);">Design your life to delegate, automate, or avoid these. Don't build a business that requires them daily.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 3: AGE TEN -->
+    <div class="exercise">
+      <button class="exercise-toggle" onclick="toggleExercise(this)">
+        <span class="exercise-num">03</span>
+        <span class="exercise-title">What Did You Love at Ten?</span>
+        <span class="exercise-plus"></span>
+      </button>
+      <div class="exercise-body">
+        <div class="exercise-body-inner">
+          <p class="exercise-prompt">Before the world told you who to be — what made you forget time was passing? The clues to who we are often come from before we knew we needed clues.</p>
+          <span class="exercise-sublabel">a book or story you loved</span>
+          <input class="exercise-input" type="text" id="q-age10-book" />
+          <span class="exercise-sublabel">a game you played for hours</span>
+          <input class="exercise-input" type="text" id="q-age10-game" />
+          <span class="exercise-sublabel">a place you escaped to (real or imagined)</span>
+          <input class="exercise-input" type="text" id="q-age10-place" />
+          <span class="exercise-sublabel">someone you wanted to be like</span>
+          <input class="exercise-input" type="text" id="q-age10-person" />
+          <span class="exercise-sublabel">what's the shape of these answers? what world were you trying to live in?</span>
+          <textarea class="exercise-input" id="q-age10-shape"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 4: MONEY NO OBJECT -->
+    <div class="exercise">
+      <button class="exercise-toggle" onclick="toggleExercise(this)">
+        <span class="exercise-num">04</span>
+        <span class="exercise-title">Money No Object</span>
+        <span class="exercise-plus"></span>
+      </button>
+      <div class="exercise-body">
+        <div class="exercise-body-inner">
+          <p class="exercise-prompt">If money never mattered — if you had enough, forever, no negotiation — answer these. The honest answers point to your real values, not your inherited ones.</p>
+          <span class="exercise-sublabel">what would you do with your days?</span>
+          <textarea class="exercise-input" id="q-money-days"></textarea>
+          <span class="exercise-sublabel">what would you make?</span>
+          <textarea class="exercise-input" id="q-money-make"></textarea>
+          <span class="exercise-sublabel">who would you spend time with?</span>
+          <textarea class="exercise-input" id="q-money-who"></textarea>
+          <span class="exercise-sublabel">what would you stop doing immediately?</span>
+          <textarea class="exercise-input" id="q-money-stop"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 5: WHAT PEOPLE ASK -->
+    <div class="exercise">
+      <button class="exercise-toggle" onclick="toggleExercise(this)">
+        <span class="exercise-num">05</span>
+        <span class="exercise-title">What People Come to You For</span>
+        <span class="exercise-plus"></span>
+      </button>
+      <div class="exercise-body">
+        <div class="exercise-body-inner">
+          <p class="exercise-prompt">The world has been telling you who you are for years through what it asks of you. List three things people repeatedly ask of you — the ones where they say "you're so good at this" or "I always come to you for this."</p>
+          <span class="exercise-sublabel">first thing</span>
+          <input class="exercise-input" type="text" id="q-people-1" />
+          <span class="exercise-sublabel">second thing</span>
+          <input class="exercise-input" type="text" id="q-people-2" />
+          <span class="exercise-sublabel">third thing</span>
+          <input class="exercise-input" type="text" id="q-people-3" />
+          <span class="exercise-sublabel">which of these do you actually love giving? which feel like a tax?</span>
+          <textarea class="exercise-input" id="q-people-reflection" placeholder="The ones you love giving are gifts. The ones that feel like a tax — even if you're great at them — are not where to build a business."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROMPT BUILDER -->
+    <div class="analyst-section">
+      <span class="analyst-mark">when you've sat with them</span>
+      <h3>Build your <em>analysis prompt</em>.</h3>
+      <p class="analyst-desc">Pulls your answers from <em>What you loved at ten</em>, <em>Money no object</em>, and <em>What people come to you for</em> into a ready-to-use prompt. Copy it, paste it into Claude or ChatGPT, and you'll get a thoughtful analysis looking for threads, contradictions, and what you might be discounting in yourself.</p>
+      <button class="analyst-btn" id="buildPromptBtn" onclick="buildAnalysisPrompt()">Build my prompt</button>
+      <div class="prompt-output" id="promptOutput">
+        <div class="prompt-output-header">
+          <span class="prompt-output-label">your prompt — paste this into any AI</span>
+          <button class="prompt-copy-btn" id="copyPromptBtn" onclick="copyPrompt('promptText','copyPromptBtn')">Copy</button>
+        </div>
+        <pre class="prompt-text" id="promptText"></pre>
+        <p class="prompt-hint">→ Paste into <a href="https://claude.ai" target="_blank">claude.ai</a>, <a href="https://chat.openai.com" target="_blank">chatgpt.com</a>, or any AI chat. Claude tends to be warmer for this kind of reflection; ChatGPT is more structured. Try both — they'll notice different things.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: PATHS                                     -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal" id="modal-paths">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-mark">eight starting points</span>
+    <h2>Business <em>paths</em>.</h2>
+    <p class="modal-intro">These are eight directions you could take. Click any to expand. When you find one that fits, click <strong>"Choose this path"</strong> at the bottom — the bridge modal will retune itself with bridge jobs that specifically prepare you for that path.</p>
+
+    <div class="path-filter">
+      <button class="filter-btn active" onclick="filterPaths('all', event)">All paths</button>
+      <button class="filter-btn" onclick="filterPaths('low', event)">Low capital</button>
+      <button class="filter-btn" onclick="filterPaths('medium', event)">Medium capital</button>
+      <button class="filter-btn" onclick="filterPaths('high', event)">High capital</button>
+    </div>
+
+    <div class="paths-list" id="pathsList">
+      <!-- Path cards rendered by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: BRIDGE                                    -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal" id="modal-bridge">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-mark">how to leave</span>
+    <h2>The <em>bridge</em>.</h2>
+    <div class="bridge-status" id="bridgeStatus">
+      <span class="bridge-status-text" id="bridgeStatusText">No path chosen — showing general bridge advice.</span>
+      <button class="open-paths" onclick="closeModal(); setTimeout(()=>openModal('paths'),200);">Choose a path →</button>
+    </div>
+    <p class="modal-intro" id="bridgeIntro">Whatever path you choose, the question of how to exit corporate is the same. The mistake is sequencing — quit first, figure it out later. Better: line up a bridge job <em>before</em> you resign. That bridge becomes paid tuition for what you actually want to do.</p>
+    <div id="bridgeContent"><!-- Filled by JS --></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: INNER WORK                                -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal" id="modal-inner">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-mark">the foundation</span>
+    <h2>Inner <em>work</em>.</h2>
+    <p class="modal-intro">You said you're at your lowest point. The version of you that builds something new cannot be the same version that's collapsing under corporate. Recovery isn't a detour from the plan — it <em>is</em> the plan.</p>
+
+    <div class="pillar-row">
+      <div class="pillar">
+        <h5>The body</h5>
+        <p>Sleep before midnight, four nights a week minimum. Thirty minutes of walking daily — non-negotiable. Real meals. This sounds basic because it is, and basic is what you've stopped getting.</p>
+      </div>
+      <div class="pillar">
+        <h5>The mind</h5>
+        <p>Consider speaking with a therapist. TPO Cambodia and several private practitioners in Phnom Penh offer English-language sessions. "I'm at my lowest" deserves more support than a business plan can give.</p>
+      </div>
+      <div class="pillar">
+        <h5>The people</h5>
+        <p>One non-work friendship, kept warm. One person you can tell the truth to. Isolation makes every problem feel three times bigger than it is.</p>
+      </div>
+    </div>
+
+    <div class="content-block">
+      <h4>Small daily things that work</h4>
+      <ul>
+        <li>One walk outside the house, no phone, before noon</li>
+        <li>A glass of water before coffee</li>
+        <li>Write down three things from the day, just before bed — they don't have to be good things, they just have to be real</li>
+        <li>One hour, weekly, where you do something with your hands and don't try to monetise it</li>
+        <li>One social commitment a week that has nothing to do with work</li>
+      </ul>
+
+      <h4>If today is hard</h4>
+      <ul>
+        <li>You don't have to make any decisions today. None of this needs a decision today.</li>
+        <li>Eat. Drink water. Walk for fifteen minutes outside if you can.</li>
+        <li>Reach for the wisdom modal, not the planning one. Read three quotes. That's enough.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: WISDOM                                    -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal" id="modal-wisdom">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-mark">when you need it</span>
+    <h2><em>Wisdom</em>, by feeling.</h2>
+    <p class="modal-intro">Pick the shelf that fits where you are. Read what you need. Leave the rest for later.</p>
+
+    <div class="wisdom-tabs">
+      <button class="wisdom-tab active" onclick="switchWisdom('low', event)">Lowest moments</button>
+      <button class="wisdom-tab" onclick="switchWisdom('scared', event)">Scared to leave</button>
+      <button class="wisdom-tab" onclick="switchWisdom('break', event)">Something breaks</button>
+      <button class="wisdom-tab" onclick="switchWisdom('doubt', event)">When you doubt</button>
+      <button class="wisdom-tab" onclick="switchWisdom('tired', event)">When you're tired</button>
+      <button class="wisdom-tab" onclick="switchWisdom('long', event)">The long view</button>
+      <button class="wisdom-tab" onclick="switchWisdom('craft', event)">On craft</button>
+    </div>
+
+    <div class="wisdom-shelf active" data-shelf="low">
+      <div class="quote-card"><div class="quote-card-text">"The wound is the place where the light enters you."</div><div class="quote-card-author">— Rumi</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Even the darkest night will end and the sun will rise."</div><div class="quote-card-author">— Victor Hugo</div></div>
+      <div class="quote-card"><div class="quote-card-text">"This too shall pass."</div><div class="quote-card-author">— Persian proverb</div></div>
+      <div class="quote-card"><div class="quote-card-text">"The only way out is through."</div><div class="quote-card-author">— old wisdom</div></div>
+    </div>
+
+    <div class="wisdom-shelf" data-shelf="scared">
+      <div class="quote-card"><div class="quote-card-text">"The cave you fear to enter holds the treasure you seek."</div><div class="quote-card-author">— Joseph Campbell</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Twenty years from now you will be more disappointed by the things you didn't do than by the ones you did."</div><div class="quote-card-author">— Mark Twain</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Go confidently in the direction of your dreams."</div><div class="quote-card-author">— Henry David Thoreau</div></div>
+      <div class="quote-card"><div class="quote-card-text">"What you seek is seeking you."</div><div class="quote-card-author">— Rumi</div></div>
+    </div>
+
+    <div class="wisdom-shelf" data-shelf="break">
+      <div class="quote-card"><div class="quote-card-text">"Fall seven times, stand up eight."</div><div class="quote-card-author">— Japanese proverb</div></div>
+      <div class="quote-card"><div class="quote-card-text">"In the middle of difficulty lies opportunity."</div><div class="quote-card-author">— Albert Einstein</div></div>
+      <div class="quote-card"><div class="quote-card-text">"The obstacle is the path."</div><div class="quote-card-author">— Zen proverb</div></div>
+    </div>
+
+    <div class="wisdom-shelf" data-shelf="doubt">
+      <div class="quote-card"><div class="quote-card-text">"He who has a why to live can bear almost any how."</div><div class="quote-card-author">— Friedrich Nietzsche</div></div>
+      <div class="quote-card"><div class="quote-card-text">"The journey of a thousand miles begins with a single step."</div><div class="quote-card-author">— Lao Tzu</div></div>
+      <div class="quote-card"><div class="quote-card-text">"It does not matter how slowly you go, as long as you do not stop."</div><div class="quote-card-author">— Confucius</div></div>
+    </div>
+
+    <div class="wisdom-shelf" data-shelf="tired">
+      <div class="quote-card"><div class="quote-card-text">"Nature does not hurry, yet everything is accomplished."</div><div class="quote-card-author">— Lao Tzu</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Rest is not idleness."</div><div class="quote-card-author">— John Lubbock</div></div>
+      <div class="quote-card"><div class="quote-card-text">"An inch of time is an inch of gold; but you cannot buy that inch of time with an inch of gold."</div><div class="quote-card-author">— Chinese proverb</div></div>
+    </div>
+
+    <div class="wisdom-shelf" data-shelf="long">
+      <div class="quote-card"><div class="quote-card-text">"The best time to plant a tree was twenty years ago. The second-best time is now."</div><div class="quote-card-author">— Chinese proverb</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Patience is bitter, but its fruit is sweet."</div><div class="quote-card-author">— Aristotle</div></div>
+      <div class="quote-card"><div class="quote-card-text">"He who plants a tree plants a hope."</div><div class="quote-card-author">— Lucy Larcom</div></div>
+      <div class="quote-card"><div class="quote-card-text">"The reward of patience is patience."</div><div class="quote-card-author">— Saint Augustine</div></div>
+    </div>
+
+    <div class="wisdom-shelf" data-shelf="craft">
+      <div class="quote-card"><div class="quote-card-text">"From the same earth, both bowl and brick."</div><div class="quote-card-author">— anonymous</div></div>
+      <div class="quote-card"><div class="quote-card-text">"The clay does not become a bowl on the wheel. It becomes a bowl in the firing — after the long, dark, hot wait."</div><div class="quote-card-author">— a potter's wisdom</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Have nothing in your house that you do not know to be useful, or believe to be beautiful."</div><div class="quote-card-author">— William Morris</div></div>
+      <div class="quote-card"><div class="quote-card-text">"Well begun is half done."</div><div class="quote-card-author">— Aristotle</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: WEEK                                      -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal" id="modal-week">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <span class="modal-mark">small enough to do</span>
+    <h2>This <em>week</em>.</h2>
+    <p class="modal-intro">Make this list yours. Edit, delete, or add anything. The five defaults are suggestions — start there or replace them all. The point isn't a perfect list. The point is one thing moving.</p>
+
+    <div class="task-add">
+      <input type="text" id="taskInput" class="task-add-input" placeholder="What needs to happen this week?" onkeypress="if(event.key==='Enter')addTask()" />
+      <button class="task-add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+
+    <div class="recommend-section">
+      <span class="recommend-mark">tailored to you</span>
+      <h3>Want tasks shaped <em>to your answers</em>?</h3>
+      <p class="recommend-desc">Pulls everything you've shared — discovery exercises, energy audit, chosen path — into a prompt that asks for 5–7 specific tasks for this week. Copy it, paste into any AI, and the response will be tailored to you. Then add the ones you want to your list above.</p>
+      <button class="recommend-btn" id="recommendBtn" onclick="buildTasksPrompt()">Build my tasks prompt</button>
+      <div class="prompt-output" id="tasksPromptOutput">
+        <div class="prompt-output-header">
+          <span class="prompt-output-label">your prompt — paste into any AI</span>
+          <button class="prompt-copy-btn" id="copyTasksBtn" onclick="copyPrompt('tasksPromptText','copyTasksBtn')">Copy</button>
+        </div>
+        <pre class="prompt-text" id="tasksPromptText"></pre>
+        <p class="prompt-hint">→ Paste into <a href="https://claude.ai" target="_blank">claude.ai</a> or <a href="https://chat.openai.com" target="_blank">chatgpt.com</a>. The response will be 5–7 tasks. Add the good ones to your list above using the input field.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:32px; font-family:'Fraunces',serif; font-style:italic; font-size:17px; color:var(--ink-soft);">If even one task feels like too much, do a smaller one. The plan starts the moment one thing moves.</p>
+  </div>
+</div>
+
+<script>
+// ═════════════════════════════════════════════════
+// DATA
+// ═════════════════════════════════════════════════
+const ENERGY_ITEMS = [
+  'Working with my hands',
+  'Solving problems alone',
+  'Teaching someone something',
+  'Hosting a gathering',
+  'Writing or journaling',
+  'Designing or styling things',
+  'Reading deeply',
+  'Being in nature',
+  'Performing for an audience',
+  'Selling something I believe in',
+  'Long meetings',
+  'Helping someone solve a problem',
+  'Cooking for others',
+  'Making things by hand',
+  'Negotiating or persuading',
+  'Having difficult conversations',
+  'Being alone for hours',
+  'Travelling somewhere new',
+  'Building physical things',
+  'Caring for someone'
+];
+
+const PATHS = [
+  {
+    slug: 'pottery-cafe', name: 'Pottery + Café', icon: 'P+C', capital: 'high',
+    subtitle: 'A physical space combining craft and hospitality',
+    capitalRange: '$25,000–$40,000', risk: 'Medium–high',
+    timeToRevenue: '6–9 months from start', presence: 'Required, hands-on',
+    suits: [
+      'You light up around people and want a daily public-facing role',
+      'You want one anchor in your life, not a portfolio of small things',
+      'You can hold operational complexity without losing your spark'
+    ],
+    watch: [
+      'Daily presence required — illness or burnout hits revenue immediately',
+      "Cambodia's café market is competitive; differentiation matters",
+      'The pottery and the café compete for your attention'
+    ],
+    firstStep: 'Pottery class + visit ten cafés this month — note what works'
+  },
+  {
+    slug: 'pottery-studio', name: 'Pottery studio (no café)', icon: 'PS', capital: 'medium',
+    subtitle: 'A working studio offering classes, sales, and commissions',
+    capitalRange: '$8,000–$15,000', risk: 'Medium',
+    timeToRevenue: '3–6 months', presence: 'Flexible',
+    suits: [
+      'You love the craft itself more than the café operations',
+      'You want quieter days, smaller operations, more flexibility',
+      'You like teaching small groups'
+    ],
+    revenue: [
+      'Workshops (high margin) — weekly group classes, private sessions',
+      'Direct sales — pottery to individuals, hotels, cafés, restaurants',
+      'Commissions — wedding gifts, custom collections'
+    ],
+    firstStep: 'Set up a corner-of-the-room studio at home. Make 20 pieces. Teach 3 friends a beginner class for free.'
+  },
+  {
+    slug: 'mobile-popup', name: 'Mobile / pop-up', icon: 'M', capital: 'low',
+    subtitle: 'Weekend markets, festivals, hosted events — no lease',
+    capitalRange: '$2,000–$6,000', risk: 'Low',
+    timeToRevenue: '4–8 weeks', presence: 'Event-based, weekends',
+    suits: [
+      'You want to test the market before committing to a space',
+      'You like variety, hate the idea of a daily fixed location',
+      'You want to keep your bridge job longer while building'
+    ],
+    teaches: [
+      'Real customer feedback on every weekend',
+      'Pricing reality — what people actually pay vs. what you hoped',
+      'Your stamina for a public-facing business'
+    ],
+    firstStep: 'Apply for a stall at Made in Cambodia Market or Farmers Market for next month.'
+  },
+  {
+    slug: 'online-first', name: 'Online-first creative business', icon: 'O', capital: 'low',
+    subtitle: 'Instagram, Etsy, courses — no physical space',
+    capitalRange: '$500–$3,000', risk: 'Low',
+    timeToRevenue: '2–6 months (to first sale)', presence: 'Remote, flexible hours',
+    suits: [
+      "You're comfortable with content, photography, social media",
+      'You want geographic flexibility — could move countries',
+      'You want to scale without staff or a physical location'
+    ],
+    watch: [
+      'Audience-building takes longer than people admit — usually 12–24 months to meaningful revenue',
+      "Lonely path; you'll need community elsewhere in your life",
+      'Lower capital, but higher patience required'
+    ],
+    firstStep: "Open one Instagram. Post one piece. Don't wait until it's perfect."
+  },
+  {
+    slug: 'workshops', name: 'Workshops & teaching', icon: 'W', capital: 'low',
+    subtitle: 'Pottery classes, retreats, corporate team experiences',
+    capitalRange: '$1,500–$4,000', risk: 'Low',
+    timeToRevenue: '1–3 months', presence: 'Class days only',
+    suits: [
+      'You enjoy teaching, holding a room, performing a little',
+      'You learn faster by explaining things to others',
+      "You want a high-margin business that doesn't sell objects"
+    ],
+    leverage: [
+      'Six people × $40/class = $240 for 3 hours of work, repeatable',
+      'Scales by frequency, not square footage',
+      'Builds a customer base for whatever you do next'
+    ],
+    firstStep: 'Teach three friends pottery basics this month for free. Notice what part you love most.'
+  },
+  {
+    slug: 'service', name: 'Service / done-for-you', icon: 'S', capital: 'low',
+    subtitle: 'Branding, social, photography for cafés & F&B',
+    capitalRange: '$0–$1,500', risk: 'Very low',
+    timeToRevenue: '2–6 weeks', presence: 'Client-driven, flexible',
+    suits: [
+      'You have skills already (writing, design, marketing, photography)',
+      'You like serving a few people deeply, not many people lightly',
+      'You want to learn a sector from inside before joining it'
+    ],
+    upside: [
+      'Working with café owners teaches you the industry from the inside',
+      'You meet every potential collaborator, mentor, future partner',
+      'Revenue often beats your corporate salary within 12 months'
+    ],
+    firstStep: 'Pick one independent café you admire. Offer them one piece of work for free in exchange for a testimonial.'
+  },
+  {
+    slug: 'hybrid', name: 'The hybrid (part-time + side business)', icon: 'H', capital: 'low',
+    subtitle: 'Keep a flexible job. Build the dream slowly. Forever, maybe.',
+    capitalRange: 'As low as you want', risk: 'Very low',
+    timeToRevenue: 'Whenever you decide', presence: 'Split, your choice',
+    suits: [
+      "You're not actually sure you want full self-employment",
+      'You value security as much as creative expression',
+      'You want the craft to stay sacred, not become a livelihood'
+    ],
+    why: [
+      '"I don\'t want corporate" doesn\'t mean "I want to be an entrepreneur." Many people thrive on a stable 25-hour-a-week job + creative side practice.',
+      'The pressure of a side practice never paying rent keeps it joyful',
+      "You get to pick your own life shape, not the one entrepreneurship sells"
+    ],
+    firstStep: 'List jobs in PP that are flexible, hands-on, and not soul-killing — independent café floor manager, ceramics studio assistant, hotel F&B lead, freelance brand work. Apply to two.'
+  },
+  {
+    slug: 'else', name: 'Something else entirely', icon: '?', capital: 'low',
+    subtitle: 'A reminder that this list is not exhaustive',
+    isOpen: true,
+    intro: 'The seven paths above are starting points, not a menu. Half of the most interesting businesses in Phnom Penh — and the world — don\'t fit any of them.',
+    other: [
+      'A guesthouse with a creative resident program',
+      'A floral or plant studio with workshops',
+      'A bookstore-café focused on Khmer authors',
+      'A natural wine bar with rotating local artists',
+      'A bath-house or wellness space',
+      'A cultural exchange platform (residencies, retreats)',
+      'A specialty food product (craft sauces, fermentation, bakery)',
+      'Hospitality-design consulting for new venues',
+      'A media project — newsletter, podcast, magazine'
+    ],
+    exercise: 'Write down the three most interesting businesses you know — anywhere in the world. What\'s common between them? That\'s your shape.'
+  }
+];
+
+const BRIDGE_BY_PATH = {
+  'pottery-cafe': {
+    intro: 'For a pottery + café, your bridge job needs to teach you both the craft AND the operations. Here are four roles, ranked by what each one offers.',
+    jobs: [
+      { tag: 'highest learning', title: 'Barista at a respected specialty café', why: 'The café you\'ll never own teaches you everything about the one you might.', notes: ['Brown, Bell Café, The Common Tiger, Eric Kayser, smaller independents in BKK1', 'You\'ll learn flow, drink economics, customer rhythm, and what breaks at 11am Saturday', 'Aim for a senior barista or lead role, not just behind-the-counter'] },
+      { tag: 'highest craft gain', title: 'Studio assistant at a ceramics workshop', why: 'Lower pay, but kiln access and mentorship are worth more than salary at this stage.', notes: ['Local artisan studios; expat-run ceramic spaces in PP', 'You exit with a finished body of work and a teacher\'s recommendation', 'Often part-time, which lets you keep some other income'] },
+      { tag: 'most flexible', title: 'Freelance social/brand work for café owners', why: 'You meet every owner you\'ll later compete with — or learn from.', notes: ['Many independent café owners need help with Instagram, photos, marketing', 'Set your own hours, build a portfolio', 'Often pays better than barista path while teaching the same industry'] },
+      { tag: 'most stable', title: 'Floor manager at a hotel café or boutique F&B', why: 'A real service team to study; structured operations to learn from.', notes: ['Plantation, Pavilion, Rosewood F&B if you can stretch', 'Less creative, more reliable — good if savings are thin', 'You\'ll see how a café runs at scale'] }
+    ]
+  },
+  'pottery-studio': {
+    intro: 'For a pottery studio (no café), your bridge job should deepen the craft and build teaching skill. Operations matter less; mastery matters more.',
+    jobs: [
+      { tag: 'primary fit', title: 'Studio assistant at a ceramics workshop', why: 'Most direct path. Kiln access, technique, glaze chemistry — the things you can\'t shortcut.', notes: ['Often part-time, leaves room for your own practice', 'You\'ll meet the local maker community', 'Aim for a teacher who works in a style you admire'] },
+      { tag: 'deepest learning', title: 'Apprentice with a working potter', why: 'Less common, hardest to get, most valuable. Reach out cold to potters you admire.', notes: ['Even unpaid, even one day a week — the apprenticeship structure teaches what classes can\'t', 'In Cambodia, look at established potters; consider a 1–3 month residency in Vietnam or Thailand', 'You\'ll graduate with a body of work and a referrer'] },
+      { tag: 'teaching skill', title: 'Teaching assistant at an art school or workshop', why: 'Your studio will live or die on your ability to teach. Practice on someone else\'s students first.', notes: ['Adult education centers; community art programs; weekend kids\' classes', 'Teach the basics enough times to know them in your sleep', 'Notice what makes a class feel magical vs. transactional'] },
+      { tag: 'complementary', title: 'Freelance product photography for makers', why: 'Your future studio needs beautiful photos. Learn to make them by selling the skill first.', notes: ['Cheap entry — phone + natural light + practice', 'Builds a portfolio and a maker network', 'Doubles as research: you photograph what other studios are doing right'] }
+    ]
+  },
+  'mobile-popup': {
+    intro: 'For a mobile / pop-up business, the bridge job should teach you events, pricing, and rapid customer feedback — not long-term operations.',
+    jobs: [
+      { tag: 'primary fit', title: 'Vendor assistant at someone else\'s market booth', why: 'Stand at a market for a month before paying for your own stall. Watch what works.', notes: ['Approach a vendor at Made in Cambodia or Farmers Market — many take helpers for a small share or hourly', 'You see pricing reactions in real time', 'Test your stamina for full weekends on your feet'] },
+      { tag: 'event mechanics', title: 'Event production assistant', why: 'You\'ll learn logistics, permits, vendor relationships — the boring infrastructure that makes pop-ups possible.', notes: ['Local agencies that run festivals, F&B markets, expat events', 'Often hourly or per-event — keeps your schedule flexible', 'Builds a contact list of every event organizer in PP'] },
+      { tag: 'flexible income', title: 'Freelance design/social for hospitality brands', why: 'Pop-up work is feast/famine; freelance income smooths the curve.', notes: ['Pitch cafés, restaurants, hotels — they all need help', 'Lets you keep weekends free for your own market tests', 'Network with potential collaborators'] },
+      { tag: 'on-the-job test', title: 'Catering or food-truck assistant', why: 'If your pop-up will sell anything edible, this is the fastest way to learn the rules.', notes: ['Health permits, inventory math, what travels and what doesn\'t', 'Often weekend-heavy and physical — confirms whether you actually like this rhythm', 'Cambodian food-truck and catering scene is small; people will remember you'] }
+    ]
+  },
+  'online-first': {
+    intro: 'For an online-first creative business, the bridge job should sharpen your content skills and pay enough to stay patient — audience-building is slow.',
+    jobs: [
+      { tag: 'primary fit', title: 'Social media manager for a café or F&B brand', why: 'You\'re paid to learn what you\'ll later do for yourself. Different from freelancing — you see one brand\'s full year.', notes: ['Watch what content moves customers vs. what gets likes', 'Develop your own visual instincts inside someone else\'s brand', 'Best paid path of all the bridge options for online creatives'] },
+      { tag: 'creative depth', title: 'Freelance content/photography for small brands', why: 'Variety teaches you faster than depth. Every brand is a mini case study.', notes: ['Pitch 3–5 small businesses; charge cheaply at first', 'Build a real portfolio you can show', 'Often translates directly to your own brand later'] },
+      { tag: 'commerce mechanics', title: 'E-commerce assistant for a small brand', why: 'Online business is 30% making, 70% selling. The 70% is what kills creative founders.', notes: ['Look for small Cambodian DTC brands or expat-founded online shops', 'You\'ll learn fulfillment, customer service, ad math, returns', 'Even one quarter teaches what years of solo trial would'] },
+      { tag: 'compatible craft', title: 'Junior at a creative/design agency', why: 'The discipline of working under a good art director compounds for years.', notes: ['PP has several boutique agencies; some are explicitly junior-friendly', 'You learn the language of brand, which you\'ll need to sell yourself', 'Pay is modest; education is high'] }
+    ]
+  },
+  'workshops': {
+    intro: 'For a workshops & teaching business, the bridge job should give you reps in front of a room and teach you what makes a class feel transformative.',
+    jobs: [
+      { tag: 'primary fit', title: 'Teaching assistant at an adult art school or workshop space', why: 'You\'ll see how a paid workshop is actually structured — pricing, pacing, materials, student energy.', notes: ['Look for ceramic, painting, calligraphy, or craft schools in PP', 'Aim to assist 6–10 sessions before launching your own', 'Notice the moments students light up — that\'s what to design for'] },
+      { tag: 'holding a room', title: 'Hospitality role with a "hosting" element (F&B captain, restaurant host)', why: 'Workshops are part performance. Hosting teaches you to read a room, set a tone, manage energy.', notes: ['Not just any service role — pick one with public presence', 'Boutique restaurants in BKK1 are good practice grounds', 'You learn to make strangers feel comfortable fast'] },
+      { tag: 'parallel economics', title: 'Reception or instructor at a yoga/wellness studio', why: 'The workshop economics are nearly identical — small group, premium pricing, repeat customers.', notes: ['You\'ll see retention math, package pricing, community-building', 'Translates almost 1:1 to pottery workshop economics', 'Tends to attract a kind audience — your future customer base'] },
+      { tag: 'teaching reps', title: 'Weekend kids\' art class instructor', why: 'Teaching kids will make teaching adults feel easy. Reps, reps, reps.', notes: ['International schools, weekend art camps, holiday programs', 'Cheap to start — most just need a teacher with a body of work', 'Forces you to break craft into tiny teachable steps'] }
+    ]
+  },
+  'service': {
+    intro: 'For a service business, the bridge job is also your first client. Move fast — service businesses can replace your salary in 6–12 months if you commit.',
+    jobs: [
+      { tag: 'primary fit', title: 'Junior or contractor at a creative/marketing agency', why: 'A year inside an agency teaches you pricing, scoping, client management — the things solo freelancers learn the hard way.', notes: ['PP has several boutique branding and digital agencies', 'You\'ll see how good work is sold, not just made', 'Aim to leave with 2–3 client referrals when you go solo'] },
+      { tag: 'inside view', title: 'In-house marketing or social at a hospitality brand', why: 'You become the customer you\'ll later sell to. Knowing how a café owner thinks is half the work.', notes: ['Hotel groups, restaurant groups, larger café chains', 'You see budgets, decision-makers, what gets approved vs. killed', 'Often pays well; the corporate-feel might frustrate after a while — that\'s fine, that\'s the signal'] },
+      { tag: 'fastest path', title: 'Freelance from day one — quit corporate as soon as 2 clients sign', why: 'Service businesses don\'t need a "bridge." They need clients. Find two; the runway is real.', notes: ['Use your last 2–3 months in corporate to land them quietly', 'Charge less than you should at first; raise prices every 3 months', 'The first six months will feel terrifying. That\'s the right amount of fear.'] },
+      { tag: 'specialised skill', title: 'Photography or copywriting role at any brand you admire', why: 'A clear specialty (e.g., "I shoot food for restaurants") sells faster than generalist services.', notes: ['Pick the skill you\'re already 70% of the way to', 'Six months sharpening it inside a real role pays for itself', 'Niche down further than feels comfortable'] }
+    ]
+  },
+  'hybrid': {
+    intro: 'For the hybrid path, the bridge job IS the destination — you\'re looking for a part-time role you genuinely enjoy that protects your creative practice.',
+    jobs: [
+      { tag: 'primary fit', title: 'Part-time barista or shift lead at a café you love', why: 'Predictable schedule, real income, you\'re around the craft daily. Many people stay here for years and thrive.', notes: ['Aim for 20–25 hours/week; mornings if possible to leave afternoons free', 'Pick a café whose owner you respect — proximity is its own education', 'Steady, social, low-stakes'] },
+      { tag: 'predictable hours', title: 'Hotel front desk or concierge (part-time)', why: 'Boutique hotels have shift work that\'s structured, calm, and rarely follows you home.', notes: ['Plantation, Pavilion, smaller boutiques — some explicitly hire part-time', 'Shift work means clear off-hours for your own practice', 'No emails on your day off'] },
+      { tag: 'remote stability', title: 'Remote freelance work for international clients', why: 'Time-zone arbitrage works in PP\'s favor. Asian-hours work for European clients pays well.', notes: ['Writing, design, virtual assistance, customer support', 'Caps at maybe 20–25 hours/week if you want to actually have a life', 'Lets you live anywhere, including a quieter province later'] },
+      { tag: 'craft-adjacent', title: 'Studio assistant or ceramics teacher (part-time)', why: 'If pottery itself stays sacred to you, working in a studio part-time keeps you connected without making it a business.', notes: ['Lower pay than other options, but high spiritual return', 'You stay close to the craft without the pressure of monetising your own work', 'Often the happiest hybrid version'] }
+    ]
+  },
+  'else': {
+    intro: "Since you haven't picked a specific path yet — you're choosing freedom, which is great. The bridge job for an open future has its own logic: pick something that broadens you while you keep listening.",
+    jobs: [
+      { tag: 'general advice', title: 'Anything that lets you observe a small business from inside', why: 'You\'re not trying to learn one industry; you\'re trying to learn how small businesses work, full stop.', notes: ['Boutique hotel, independent café, small agency, single-founder retail', 'Watch the owner make decisions; that\'s your future role', 'Even six months teaches more than a year of reading about entrepreneurship'] },
+      { tag: 'broadest exposure', title: 'Freelance work across multiple industries', why: 'Variety lets you discover what kind of clients/work makes you come alive.', notes: ['Don\'t commit to one niche yet — that\'s for after the path is chosen', 'Notice patterns: which clients drain you? which energize you?', 'The pattern becomes the path'] },
+      { tag: 'time and space', title: 'Anything part-time that pays the bills without consuming you', why: 'Open-future people need bandwidth more than career capital right now.', notes: ['Part-time barista, retail, hotel work, simple admin', 'Boring is fine — the boring leaves room for clarity', 'Use the freed bandwidth for the discovery exercises and conversations'] }
+    ],
+    note: 'Once you pick a path from the Business Paths modal, this section will retune itself with bridge jobs specific to that direction.'
+  }
+};
+
+// ═════════════════════════════════════════════════
+// STATE
+// ═════════════════════════════════════════════════
+let chosenPathSlug = null;
+const energyState = {};
+
+// ═════════════════════════════════════════════════
+// MODAL HANDLING
+// ═════════════════════════════════════════════════
+function openModal(name) {
+  const modal = document.getElementById('modal-' + name);
+  if (!modal) return;
+  modal.classList.add('active');
+  document.body.classList.add('modal-open');
+  if (name === 'discovery' && !document.getElementById('energyList').children.length) {
+    buildEnergyList();
+  }
+  if (name === 'paths' && !document.getElementById('pathsList').children.length) {
+    renderPaths();
+  }
+  if (name === 'bridge') {
+    renderBridge();
+  }
+  if (name === 'week') {
+    renderTasks();
+  }
+  // Reset scroll
+  modal.querySelector('.modal-content').scrollTop = 0;
+}
+
+function closeModal() {
+  document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+  document.body.classList.remove('modal-open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ═════════════════════════════════════════════════
+// EXERCISE ACCORDION
+// ═════════════════════════════════════════════════
+function toggleExercise(btn) {
+  const exercise = btn.closest('.exercise');
+  exercise.classList.toggle('open');
+}
+
+// ═════════════════════════════════════════════════
+// ENERGY AUDIT
+// ═════════════════════════════════════════════════
+function buildEnergyList() {
+  const list = document.getElementById('energyList');
+  list.innerHTML = '';
+  ENERGY_ITEMS.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.className = 'energy-row';
+    li.innerHTML = `
+      <span class="energy-name">${item}</span>
+      <div class="energy-buttons">
+        <button class="energy-btn" data-val="energize" data-key="${i}">Energizes</button>
+        <button class="energy-btn" data-val="drain" data-key="${i}">Drains</button>
+        <button class="energy-btn" data-val="neutral" data-key="${i}">Neutral</button>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+  list.querySelectorAll('.energy-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.key;
+      const val = btn.dataset.val;
+      const row = btn.closest('.energy-buttons');
+      // Toggle behavior: clicking the already-selected button deselects it
+      if (btn.classList.contains('selected')) {
+        btn.classList.remove('selected');
+        delete energyState[key];
+      } else {
+        // Clear siblings, then select this
+        row.querySelectorAll('.energy-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        energyState[key] = val;
+      }
+    });
+  });
+}
+
+function showAuditResult() {
+  const energized = [];
+  const drained = [];
+  Object.keys(energyState).forEach(k => {
+    if (energyState[k] === 'energize') energized.push(ENERGY_ITEMS[k]);
+    if (energyState[k] === 'drain') drained.push(ENERGY_ITEMS[k]);
+  });
+  document.getElementById('energizedList').textContent = energized.length ? energized.join(' · ') : '— mark some activities first —';
+  document.getElementById('drainedList').textContent = drained.length ? drained.join(' · ') : '—';
+  document.getElementById('auditResult').classList.add('shown');
+}
+
+function clearEnergyAudit() {
+  Object.keys(energyState).forEach(k => delete energyState[k]);
+  document.querySelectorAll('.energy-btn.selected').forEach(b => b.classList.remove('selected'));
+  document.getElementById('auditResult').classList.remove('shown');
+}
+
+// ═════════════════════════════════════════════════
+// ANALYST AGENT
+// ═════════════════════════════════════════════════
+function getInputValue(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+async function buildAnalysisPrompt() {
+  const output = document.getElementById('promptOutput');
+  const promptText = document.getElementById('promptText');
+
+  const inputs = {
+    age10: {
+      book: getInputValue('q-age10-book'),
+      game: getInputValue('q-age10-game'),
+      place: getInputValue('q-age10-place'),
+      person: getInputValue('q-age10-person'),
+      shape: getInputValue('q-age10-shape')
+    },
+    money: {
+      days: getInputValue('q-money-days'),
+      make: getInputValue('q-money-make'),
+      who: getInputValue('q-money-who'),
+      stop: getInputValue('q-money-stop')
+    },
+    people: {
+      first: getInputValue('q-people-1'),
+      second: getInputValue('q-people-2'),
+      third: getInputValue('q-people-3'),
+      reflection: getInputValue('q-people-reflection')
+    }
+  };
+
+  const allText = [
+    ...Object.values(inputs.age10),
+    ...Object.values(inputs.money),
+    ...Object.values(inputs.people)
+  ].join(' ').trim();
+
+  if (allText.length < 30) {
+    output.classList.add('shown');
+    promptText.textContent = '⚠️  Fill in at least some of the answers in exercises 3, 4, and 5 above first. Even a few short notes give the prompt something to work with.';
+    return;
+  }
+
+  const prompt = `I'd like you to read across three reflection exercises I've completed and reflect back what you see — patterns, threads, contradictions, and things I might be discounting. I'm in my late 20s/early 30s, currently in corporate work in Phnom Penh, Cambodia, at a low point and exploring what to do next with my life.
+
+Please write a thoughtful analysis in 3-4 short paragraphs. Be warm, specific, and grounded — not generic, not horoscope-vague. Look for:
+1. Threads or repeated themes across the three exercises
+2. Hidden values that show up without me naming them
+3. Tensions or contradictions worth noticing
+4. What kind of work *shape* might suit me (solitary vs communal, performative vs private, scaled vs small, etc.) — not a specific job title
+5. What I might be discounting in myself
+
+End with one real clarifying question for me to sit with — not a leading question. Reference my actual words where useful. No headers, no bullet points, plain prose.
+
+Here are my answers:
+
+EXERCISE 1 — What I loved at age ten (before the world told me who to be):
+- A book/story I loved: ${inputs.age10.book || '(blank)'}
+- A game I played for hours: ${inputs.age10.game || '(blank)'}
+- A place I escaped to: ${inputs.age10.place || '(blank)'}
+- Someone I wanted to be like: ${inputs.age10.person || '(blank)'}
+- My reflection on the shape: ${inputs.age10.shape || '(blank)'}
+
+EXERCISE 2 — Money no object:
+- What I'd do with my days: ${inputs.money.days || '(blank)'}
+- What I'd make: ${inputs.money.make || '(blank)'}
+- Who I'd spend time with: ${inputs.money.who || '(blank)'}
+- What I'd stop doing immediately: ${inputs.money.stop || '(blank)'}
+
+EXERCISE 3 — What people come to me for:
+- First thing: ${inputs.people.first || '(blank)'}
+- Second thing: ${inputs.people.second || '(blank)'}
+- Third thing: ${inputs.people.third || '(blank)'}
+- My reflection on which I love giving vs which feel like a tax: ${inputs.people.reflection || '(blank)'}`;
+
+  output.classList.add('shown');
+  promptText.textContent = prompt;
+}
+
+function copyPrompt(textId, btnId) {
+  const text = document.getElementById(textId).textContent;
+  const btn = document.getElementById(btnId);
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.textContent;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // Fallback: select the text so user can copy manually
+    const range = document.createRange();
+    range.selectNode(document.getElementById(textId));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    btn.textContent = 'Select all & copy';
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ═════════════════════════════════════════════════
+// PATH RENDERING + SELECTION
+// ═════════════════════════════════════════════════
+function renderPaths() {
+  const list = document.getElementById('pathsList');
+  list.innerHTML = '';
+  PATHS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'path-card';
+    card.dataset.capital = p.capital;
+    card.dataset.slug = p.slug;
+    if (p.slug === chosenPathSlug) card.classList.add('chosen');
+
+    let bodyContent = '';
+    if (p.isOpen) {
+      bodyContent = `
+        <div class="path-body-inner">
+          <div class="path-detail">
+            <p style="font-style:italic; color:var(--ink); margin-bottom:14px;">${p.intro}</p>
+            <h5>What you might actually be drawn to</h5>
+            <ul>${p.other.map(o => `<li>${o}</li>`).join('')}</ul>
+            <h5>The exercise</h5>
+            <ul><li>${p.exercise}</li></ul>
+            <button class="choose-path-btn ${chosenPathSlug === p.slug ? 'is-chosen' : ''}" onclick="choosePath('${p.slug}'); event.stopPropagation();">${chosenPathSlug === p.slug ? 'This is your path' : 'Choose this path (open future)'}</button>
+          </div>
+        </div>`;
+    } else {
+      const sections = [];
+      if (p.suits) sections.push(['Suits you if', p.suits]);
+      if (p.watch) sections.push(['Watch out for', p.watch]);
+      if (p.revenue) sections.push(['Revenue lines', p.revenue]);
+      if (p.teaches) sections.push(['What it teaches', p.teaches]);
+      if (p.leverage) sections.push(['Revenue is leverage', p.leverage]);
+      if (p.upside) sections.push(['The hidden upside', p.upside]);
+      if (p.why) sections.push(['Why this is underrated', p.why]);
+      sections.push(['First step', [p.firstStep]]);
+
+      bodyContent = `
+        <div class="path-body-inner">
+          <div class="path-meta">
+            <div class="path-meta-row"><span class="path-meta-label">Capital</span><span class="path-meta-value">${p.capitalRange}</span></div>
+            <div class="path-meta-row"><span class="path-meta-label">Risk</span><span class="path-meta-value">${p.risk}</span></div>
+            <div class="path-meta-row"><span class="path-meta-label">Time to revenue</span><span class="path-meta-value">${p.timeToRevenue}</span></div>
+            <div class="path-meta-row"><span class="path-meta-label">Daily presence</span><span class="path-meta-value">${p.presence}</span></div>
+          </div>
+          <div class="path-detail">
+            ${sections.map(([heading, items]) => `<h5>${heading}</h5><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`).join('')}
+            <button class="choose-path-btn ${chosenPathSlug === p.slug ? 'is-chosen' : ''}" onclick="choosePath('${p.slug}'); event.stopPropagation();">${chosenPathSlug === p.slug ? 'This is your path' : 'Choose this path'}</button>
+          </div>
+        </div>`;
+    }
+
+    const tagClass = p.capital === 'low' ? 'cap-low' : (p.capital === 'medium' ? 'cap-medium' : 'cap-high');
+    const tagLabel = p.isOpen ? 'Open' : (p.capital.charAt(0).toUpperCase() + p.capital.slice(1) + ' capital');
+
+    card.innerHTML = `
+      <button class="path-header" onclick="togglePath(this)">
+        <div class="path-icon">${p.icon}</div>
+        <div class="path-title-block">
+          <div class="path-title">${p.name}</div>
+          <div class="path-subtitle">${p.subtitle}</div>
+        </div>
+        <div class="path-tags"><span class="path-tag ${p.isOpen ? '' : tagClass}">${tagLabel}</span></div>
+      </button>
+      <div class="path-body">${bodyContent}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function filterPaths(level, ev) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  ev.target.classList.add('active');
+  document.querySelectorAll('.path-card').forEach(card => {
+    if (level === 'all' || card.dataset.capital === level) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+function togglePath(btn) {
+  const card = btn.closest('.path-card');
+  card.classList.toggle('open');
+}
+
+function choosePath(slug) {
+  chosenPathSlug = slug;
+  // Update path cards
+  document.querySelectorAll('.path-card').forEach(c => {
+    c.classList.toggle('chosen', c.dataset.slug === slug);
+    const btn = c.querySelector('.choose-path-btn');
+    if (btn) {
+      btn.classList.toggle('is-chosen', c.dataset.slug === slug);
+      const path = PATHS.find(p => p.slug === c.dataset.slug);
+      const isOpen = path && path.isOpen;
+      btn.textContent = (c.dataset.slug === slug)
+        ? 'This is your path'
+        : (isOpen ? 'Choose this path (open future)' : 'Choose this path');
+    }
+  });
+  // Update banner
+  const path = PATHS.find(p => p.slug === slug);
+  document.getElementById('pathBanner').classList.add('shown');
+  document.getElementById('bannerName').textContent = path.name;
+  // Update bridge card
+  document.getElementById('bridgeCard').classList.add('tailored');
+}
+
+function clearPath() {
+  chosenPathSlug = null;
+  document.getElementById('pathBanner').classList.remove('shown');
+  document.getElementById('bridgeCard').classList.remove('tailored');
+  document.querySelectorAll('.path-card').forEach(c => {
+    c.classList.remove('chosen');
+    const btn = c.querySelector('.choose-path-btn');
+    if (btn) {
+      btn.classList.remove('is-chosen');
+      const path = PATHS.find(p => p.slug === c.dataset.slug);
+      btn.textContent = (path && path.isOpen) ? 'Choose this path (open future)' : 'Choose this path';
+    }
+  });
+}
+
+// ═════════════════════════════════════════════════
+// BRIDGE RENDERING (path-aware)
+// ═════════════════════════════════════════════════
+function renderBridge() {
+  const status = document.getElementById('bridgeStatus');
+  const statusText = document.getElementById('bridgeStatusText');
+  const intro = document.getElementById('bridgeIntro');
+  const content = document.getElementById('bridgeContent');
+
+  if (!chosenPathSlug) {
+    status.classList.remove('tailored');
+    statusText.innerHTML = 'No path chosen yet — showing general bridge advice.';
+    intro.innerHTML = 'Whatever path you choose, the question of how to exit corporate is the same. The mistake is sequencing — quit first, figure it out later. Better: line up a bridge job <em>before</em> you resign. That bridge becomes paid tuition for what you actually want to do.';
+    content.innerHTML = renderBridgeJobs(BRIDGE_BY_PATH['else']);
+    return;
+  }
+
+  const path = PATHS.find(p => p.slug === chosenPathSlug);
+  const bridge = BRIDGE_BY_PATH[chosenPathSlug] || BRIDGE_BY_PATH['else'];
+  status.classList.add('tailored');
+  statusText.innerHTML = `Tailored to your chosen path: <span class="path-name">${path.name}</span>`;
+  intro.innerHTML = bridge.intro;
+  content.innerHTML = renderBridgeJobs(bridge);
+}
+
+function renderBridgeJobs(bridge) {
+  let html = '';
+  bridge.jobs.forEach(j => {
+    html += `
+      <div class="bridge-job">
+        <span class="job-tag">${j.tag}</span>
+        <h4>${j.title}</h4>
+        <p class="job-why">${j.why}</p>
+        <ul>${j.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+      </div>`;
+  });
+  if (bridge.note) {
+    html += `<p style="margin-top:18px; font-style:italic; color:var(--ink-faded); font-size:14px;">${bridge.note}</p>`;
+  }
+  return html;
+}
+
+// ═════════════════════════════════════════════════
+// WISDOM TABS
+// ═════════════════════════════════════════════════
+function switchWisdom(name, ev) {
+  document.querySelectorAll('.wisdom-tab').forEach(t => t.classList.remove('active'));
+  ev.target.classList.add('active');
+  document.querySelectorAll('.wisdom-shelf').forEach(s => {
+    s.classList.toggle('active', s.dataset.shelf === name);
+  });
+}
+
+// ═════════════════════════════════════════════════
+// THIS WEEK — INTERACTIVE TASKS + RECOMMENDATIONS
+// ═════════════════════════════════════════════════
+let tasks = [
+  { id: 1, text: 'Open a separate savings account labelled "Studio." Move any amount in — even $20. The account existing is the win.', done: false, recommended: false },
+  { id: 2, text: 'Walk into one café in Phnom Penh you admire. Sit for an hour. Notice three things you\'d do differently and three you\'d steal.', done: false, recommended: false },
+  { id: 3, text: 'Sign up for one pottery class — booked, paid, on the calendar. Confirm the craft still pulls you when it\'s homework, not fantasy.', done: false, recommended: false },
+  { id: 4, text: 'Tell one trusted person: "I\'m thinking about leaving my job." Out loud. Once. That\'s enough.', done: false, recommended: false },
+  { id: 5, text: 'Sleep properly one night this week — no screens after 10pm. Notice what your body does when it actually rests.', done: false, recommended: false }
+];
+let nextTaskId = 6;
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  if (!list) return;
+  if (tasks.length === 0) {
+    list.innerHTML = '<li class="task-empty">No tasks yet. Add one above, or generate recommendations below.</li>';
+    return;
+  }
+  list.innerHTML = tasks.map(t => `
+    <li class="task-item ${t.done ? 'done' : ''} ${t.recommended ? 'recommended' : ''}">
+      <button class="task-check" onclick="toggleTask(${t.id})" aria-label="Toggle done"></button>
+      <span class="task-text">${t.recommended ? '<span class="task-rec-badge">✨ for you</span>' : ''}${escapeHtml(t.text)}</span>
+      <button class="task-delete" onclick="deleteTask(${t.id})" aria-label="Delete task">×</button>
+    </li>
+  `).join('');
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+  if (!text) return;
+  tasks.push({ id: nextTaskId++, text, done: false, recommended: false });
+  input.value = '';
+  renderTasks();
+}
+
+function toggleTask(id) {
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.done = !t.done; renderTasks(); }
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  renderTasks();
+}
+
+function buildTasksPrompt() {
+  const output = document.getElementById('tasksPromptOutput');
+  const promptText = document.getElementById('tasksPromptText');
+
+  // Collect everything they've shared
+  const data = {
+    threeLives: {
+      life1: getInputValue('q-three-life1'),
+      life2: getInputValue('q-three-life2'),
+      life3: getInputValue('q-three-life3'),
+      shape: getInputValue('q-three-shape')
+    },
+    energy: { energizes: [], drains: [] },
+    age10: {
+      book: getInputValue('q-age10-book'),
+      game: getInputValue('q-age10-game'),
+      place: getInputValue('q-age10-place'),
+      person: getInputValue('q-age10-person'),
+      shape: getInputValue('q-age10-shape')
+    },
+    money: {
+      days: getInputValue('q-money-days'),
+      make: getInputValue('q-money-make'),
+      who: getInputValue('q-money-who'),
+      stop: getInputValue('q-money-stop')
+    },
+    people: {
+      first: getInputValue('q-people-1'),
+      second: getInputValue('q-people-2'),
+      third: getInputValue('q-people-3'),
+      reflection: getInputValue('q-people-reflection')
+    },
+    chosenPath: chosenPathSlug ? PATHS.find(p => p.slug === chosenPathSlug)?.name : null
+  };
+
+  Object.keys(energyState).forEach(k => {
+    if (energyState[k] === 'energize') data.energy.energizes.push(ENERGY_ITEMS[k]);
+    if (energyState[k] === 'drain') data.energy.drains.push(ENERGY_ITEMS[k]);
+  });
+
+  // Check there's enough to work with
+  const allText = [
+    ...Object.values(data.threeLives),
+    ...Object.values(data.age10),
+    ...Object.values(data.money),
+    ...Object.values(data.people)
+  ].join(' ').trim();
+  const hasEnergy = data.energy.energizes.length + data.energy.drains.length > 0;
+  const hasPath = !!data.chosenPath;
+
+  if (allText.length < 30 && !hasEnergy && !hasPath) {
+    output.classList.add('shown');
+    promptText.textContent = '⚠️  Fill in some of the discovery exercises first, mark a few activities in the energy audit, or choose a business path. The prompt is tailored to what you\'ve shared — it needs at least a little to work with.';
+    return;
+  }
+
+  const prompt = `I'm exploring a career transition. I live in Phnom Penh, Cambodia, currently in corporate work, at a low point and planning to leave. I've completed several reflection exercises about myself. Based on what I share below, please generate 5–7 SPECIFIC, doable tasks for me to do this week.
+
+Each task should be:
+- Concrete and actionable. NOT "reflect on..." or "consider..." — instead "Email X asking Y" or "Spend 30 minutes doing Z"
+- Take under 90 minutes
+- Reference my actual answers where possible (if I said I loved drawing as a kid, suggest a specific drawing-related action; if I've chosen a business path, lean toward tasks that test that path)
+- Mix small wellbeing/body actions with skill-building or research actions
+- Make sense for someone living in Phnom Penh
+- Be warm and personal, not generic productivity advice
+
+Format: a numbered list, one task per line, written conversationally — as if you were a wise friend writing them for me.
+
+Here's what I've shared:
+
+THREE LIVES (imagined alternative lives I could live):
+- Life one (the obvious one): ${data.threeLives.life1 || '(blank)'}
+- Life two (embarrassed to admit): ${data.threeLives.life2 || '(blank)'}
+- Life three (wildcard): ${data.threeLives.life3 || '(blank)'}
+- My reflection on the common thread: ${data.threeLives.shape || '(blank)'}
+
+ENERGY AUDIT:
+- What energizes me: ${data.energy.energizes.length ? data.energy.energizes.join(', ') : '(not marked)'}
+- What drains me: ${data.energy.drains.length ? data.energy.drains.join(', ') : '(not marked)'}
+
+WHAT I LOVED AT TEN:
+- Book/story: ${data.age10.book || '(blank)'}
+- Game: ${data.age10.game || '(blank)'}
+- Place I escaped to: ${data.age10.place || '(blank)'}
+- Person I wanted to be like: ${data.age10.person || '(blank)'}
+- My reflection: ${data.age10.shape || '(blank)'}
+
+MONEY NO OBJECT:
+- What I'd do with my days: ${data.money.days || '(blank)'}
+- What I'd make: ${data.money.make || '(blank)'}
+- Who I'd spend time with: ${data.money.who || '(blank)'}
+- What I'd stop doing immediately: ${data.money.stop || '(blank)'}
+
+WHAT PEOPLE COME TO ME FOR:
+- First: ${data.people.first || '(blank)'}
+- Second: ${data.people.second || '(blank)'}
+- Third: ${data.people.third || '(blank)'}
+- My reflection on which I love giving vs which feel like a tax: ${data.people.reflection || '(blank)'}
+
+MY CHOSEN BUSINESS PATH (if any): ${data.chosenPath || '(none chosen yet — still exploring)'}`;
+
+  output.classList.add('shown');
+  promptText.textContent = prompt;
+}
+</script>
+
+</body>
+</html>
